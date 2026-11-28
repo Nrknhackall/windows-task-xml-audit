@@ -27,7 +27,7 @@ def audit(text: str) -> list[str]:
     actions = children(root, "Actions")
     if not actions:
         findings.append("Task is missing Actions element")
-    elif not any(children(actions[0], "Exec") or children(actions[0], "ComHandler")):
+    elif not children(actions[0], "Exec") and not children(actions[0], "ComHandler"):
         findings.append("Actions must contain an Exec or ComHandler action")
     for index, exec_node in enumerate(children(root, "Exec"), start=1):
         command = next((item.text for item in exec_node if local(item.tag) == "Command"), None)
