@@ -7,13 +7,16 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+NAMESPACE = "http://schemas.microsoft.com/windows/2004/02/mit/task"
+
 
 def local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
 
 def children(element: ET.Element, name: str) -> list[ET.Element]:
-    return [item for item in element.iter() if local(item.tag) == name]
+    expected = f"{{{NAMESPACE}}}{name}"
+    return [item for item in element if item.tag == expected]
 
 
 def audit(text: str) -> list[str]:
@@ -23,20 +26,26 @@ def audit(text: str) -> list[str]:
         return [f"invalid XML: {exc}"]
     if local(root.tag) != "Task":
         return ["document root must be Task"]
+    if root.tag != f"{{{NAMESPACE}}}Task":
+        return ["Task must use the Windows Task Scheduler namespace"]
     findings: list[str] = []
     actions = children(root, "Actions")
     if not actions:
         findings.append("Task is missing Actions element")
+    elif len(actions) > 1:
+        findings.append("Task must contain only one Actions element")
     elif not children(actions[0], "Exec") and not children(actions[0], "ComHandler"):
         findings.append("Actions must contain an Exec or ComHandler action")
-    for index, exec_node in enumerate(children(root, "Exec"), start=1):
-        command = next((item.text for item in exec_node if local(item.tag) == "Command"), None)
-        if not command or not command.strip():
-            findings.append(f"Exec action {index} is missing a Command")
-    for index, com in enumerate(children(root, "ComHandler"), start=1):
-        class_id = next((item.text for item in com if local(item.tag) == "ClassId"), None)
-        if not class_id or not class_id.strip():
-            findings.append(f"ComHandler action {index} is missing a ClassId")
+    else:
+        action_nodes = actions[0]
+        for index, exec_node in enumerate(children(action_nodes, "Exec"), start=1):
+            command = next((item.text for item in children(exec_node, "Command")), None)
+            if not command or not command.strip():
+                findings.append(f"Exec action {index} is missing a Command")
+        for index, com in enumerate(children(action_nodes, "ComHandler"), start=1):
+            class_id = next((item.text for item in children(com, "ClassId")), None)
+            if not class_id or not class_id.strip():
+                findings.append(f"ComHandler action {index} is missing a ClassId")
     return findings
 
 

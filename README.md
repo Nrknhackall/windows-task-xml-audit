@@ -13,7 +13,7 @@ python task_xml_audit.py exported-task.xml
 python task_xml_audit.py exported-task.xml --json
 ```
 
-Namespace prefixes are handled by local element names. This is a focused structure check, not a full Windows task schema validator. Exit codes: 0 valid, 1 findings, 2 unreadable file.
+The Windows Task Scheduler namespace is required; default namespaces and explicit prefixes are both supported. Actions and their required fields must appear as direct children in the expected structure. This is a focused structure check, not a full Windows task schema validator. Exit codes: 0 valid, 1 findings, 2 unreadable file.
 
 ## Tests
 
