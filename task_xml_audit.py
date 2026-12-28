@@ -19,7 +19,7 @@ def children(element: ET.Element, name: str) -> list[ET.Element]:
     return [item for item in element if item.tag == expected]
 
 
-def audit(text: str) -> list[str]:
+def audit(text: str | bytes) -> list[str]:
     try:
         root = ET.fromstring(text)
     except ET.ParseError as exc:
@@ -55,8 +55,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
-        text = args.file.read_text(encoding="utf-8")
-    except (OSError, UnicodeError) as exc:
+        text = args.file.read_bytes()
+    except OSError as exc:
         print(f"ERROR: cannot read task XML: {exc}", file=sys.stderr)
         return 2
     findings = audit(text)
