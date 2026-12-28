@@ -19,6 +19,17 @@ class TaskXmlAuditTests(unittest.TestCase):
     def test_valid_namespaced_exec_task(self):
         self.assertEqual(audit(VALID), [])
 
+    def test_utf16_xml_bom_and_declaration_are_supported(self):
+        text = VALID.replace('<?xml version="1.0"?>', '<?xml version="1.0" encoding="UTF-16"?>')
+        encoded = text.encode("utf-16")
+        self.assertEqual(audit(encoded), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "task.xml"
+            path.write_bytes(encoded)
+            with patch("sys.stdout") as output:
+                self.assertEqual(main([str(path)]), 0)
+                self.assertIn("OK:", "".join(call.args[0] for call in output.write.call_args_list))
+
     def test_wrong_root(self):
         self.assertTrue(any("root must be Task" in x for x in audit("<Other />")))
 

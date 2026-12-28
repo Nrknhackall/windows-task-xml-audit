@@ -13,7 +13,7 @@ python task_xml_audit.py exported-task.xml
 python task_xml_audit.py exported-task.xml --json
 ```
 
-The Windows Task Scheduler namespace is required; default namespaces and explicit prefixes are both supported. Actions and their required fields must appear as direct children in the expected structure. This is a focused structure check, not a full Windows task schema validator. Exit codes: 0 valid, 1 findings, 2 unreadable file.
+The Windows Task Scheduler namespace is required; default namespaces and explicit prefixes are both supported. XML files are parsed from their original bytes, so standard XML encodings such as UTF-8 and UTF-16 are detected from the BOM or declaration. Actions and their required fields must appear as direct children in the expected structure. This is a focused structure check, not a full Windows task schema validator. Exit codes: 0 valid, 1 findings, 2 unreadable file.
 
 ## Tests
 
